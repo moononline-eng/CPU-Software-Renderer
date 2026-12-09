@@ -8,6 +8,8 @@ framebuffer, and SDL3 is used to display it in a window.
 ## Compile and run
 
 ```sh
+git clone --recurse-submodules https://github.com/moononline-eng/CPU-Software-Renderer.git
+cd CPU-Software-Renderer
 make
 make run
 ```
