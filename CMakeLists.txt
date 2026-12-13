@@ -8,5 +8,10 @@ if(NOT SDL3_FOUND)
     add_subdirectory(external/SDL3 EXCLUDE_FROM_ALL)
 endif()
 
-add_executable(softwarerenderer src/main.c)
+add_executable(softwarerenderer
+    src/main.c
+    src/display.c
+    src/draw.c
+    src/fire.c
+)
 target_link_libraries(softwarerenderer PRIVATE SDL3::SDL3)
