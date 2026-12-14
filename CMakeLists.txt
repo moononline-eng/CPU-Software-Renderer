@@ -13,5 +13,6 @@ add_executable(softwarerenderer
     src/display.c
     src/draw.c
     src/fire.c
+    src/vector.c
 )
-target_link_libraries(softwarerenderer PRIVATE SDL3::SDL3)
+target_link_libraries(softwarerenderer PRIVATE SDL3::SDL3 m)
