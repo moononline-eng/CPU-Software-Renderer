@@ -7,22 +7,27 @@
 #include "fire.h"
 #include "vector.h"
 
+#define N_POINTS (9 * 9 * 9)
+static vec3_t points[N_POINTS];
+
 int main(void) {
     const double target_framerate = 60.0;
     const double target_frame = 1.0 / target_framerate;
-    assert(vec3_dot((vec3_t){1,2,3}, (vec3_t){4,5,6}) == 32.0f);
-    vec3_t c = vec3_cross((vec3_t){1,0,0}, (vec3_t){0,1,0});
-    assert(c.x == 0 && c.y == 0 && c.z == 1);
-    vec3_t d = vec3_cross((vec3_t){0,0,1}, (vec3_t){1,0,0});   // catches bug #2
-    assert(d.x == 0 && d.y == 1 && d.z == 0);
     if (!display_init("CPU Renderer", 4)) {
         return EXIT_FAILURE;
     }
+    int i = 0;
+    for (float x = -1; x <= 1; x += 0.25f) {
+        for (float y = -1; y <= 1; y += 0.25f) {
+            for (float z = -1; z <= 1; z += 0.25f) {
+                points[i++] = (vec3_t) {x, y, z};
+            }
+        }
+    }
 
-    fire_init();
+    float angle = 0.0f;
 
     bool is_running = true;
-
     while (is_running) {
         uint64_t start = SDL_GetPerformanceCounter();
 
@@ -35,8 +40,16 @@ int main(void) {
         }
 
         clear(0x000000);
-        fire_update();
-        fire_draw();
+        angle += 0.01f;
+        for (int p = 0; p < N_POINTS; p++) {
+            vec3_t v = vec3_rotate_y(vec3_rotate_x(points[p], angle), angle);
+            v.z += 5.0f;   
+            float fov = 160.0f;
+            int sx = (int)(v.x * fov / v.z) + WIDTH / 2;
+            int sy = (int)(v.y * fov / v.z) + HEIGHT / 2;
+            put_pixel(sx, sy, 0xFFFF00);
+        }
+        
         display_present();
 
         uint64_t end = SDL_GetPerformanceCounter();

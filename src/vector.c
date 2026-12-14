@@ -54,7 +54,7 @@ vec3_t vec3_mul(vec3_t v, float s) {
 vec3_t vec3_div(vec3_t v, float s)  {
     return (vec3_t) { 
         v.x / s, 
-        v.y / s, 
+        v.y / s,
         v.z / s 
     };
 }

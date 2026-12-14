@@ -3,7 +3,8 @@
 A software renderer written in C. All pixels are drawn on the CPU into a
 framebuffer, and SDL3 is used to display it in a window.
 
-![Doom fire effect](docs/fire.gif)
+This README is a log of the project's progress, from the first pixels to a
+3D renderer. Newest entries are at the bottom.
 
 ## Compile and run
 
@@ -14,9 +15,20 @@ make
 make run
 ```
 
-## Doom fire effect
+## Progress
 
-A recreation of the fire effect from PSX DOOM. Each pixel stores a heat value.
-Every frame, heat rises one row, drifts sideways at random and slowly cools.
-A 37-colour palette turns the heat values into colours, from black through red
-and orange to white.
+### 1. Doom fire effect (2026-12-09)
+
+![Doom fire effect](docs/fire.gif)
+
+The PSX DOOM fire effect. Each pixel holds a heat value that rises, drifts
+sideways and cools every frame. A 37-colour palette maps heat to colour, from
+black through red to white.
+
+### 2. Rotating point cube (2026-12-14)
+
+![Rotating point cube](docs/cube.gif)
+
+The first 3D test. A 9 × 9 × 9 cube of points is rotated with a new vector
+library and pushed in front of the camera. Dividing x and y by z makes far
+points land closer to the centre, which gives the perspective.
