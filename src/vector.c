@@ -60,13 +60,13 @@ vec3_t vec3_div(vec3_t v, float s)  {
 }
 
 float  vec3_dot(vec3_t a, vec3_t b) {
-    return a.x * b.x + a.y * b.y + a.x * b.x;
+    return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 vec3_t vec3_cross(vec3_t a, vec3_t b) {
     return (vec3_t) { 
         a.y * b.z - a.z * b.y, 
-        a.z * b.y - a.x * b.z, 
+        a.z * b.x - a.x * b.z, 
         a.x * b.y - a.y * b.x 
     };
 }
@@ -87,8 +87,8 @@ vec3_t vec3_normalize(vec3_t v) {
 
 
 vec3_t vec3_rotate_x(vec3_t v, float angle) {
-    float s = sin(angle);
-    float c = cos(angle);
+    float s = sinf(angle);
+    float c = cosf(angle);
     return (vec3_t) { 
         v.x, 
         v.y * c - v.z * s, 
@@ -97,8 +97,8 @@ vec3_t vec3_rotate_x(vec3_t v, float angle) {
 }
 
 vec3_t vec3_rotate_y(vec3_t v, float angle) {
-    float s = sin(angle);
-    float c = cos(angle);
+    float s = sinf(angle);
+    float c = cosf(angle);
     return (vec3_t) {
         v.x * c + v.z * s,
         v.y,
@@ -107,8 +107,8 @@ vec3_t vec3_rotate_y(vec3_t v, float angle) {
 }
 
 vec3_t vec3_rotate_z(vec3_t v, float angle) {
-    float s = sin(angle);
-    float c = cos(angle);
+    float s = sinf(angle);
+    float c = cosf(angle);
     return (vec3_t) {
         v.x * c - v.y * s,
         v.x * s + v.y * c,

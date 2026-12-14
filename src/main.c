@@ -1,14 +1,20 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <SDL3/SDL.h>
+#include <assert.h>
 #include "display.h"
 #include "draw.h"
 #include "fire.h"
+#include "vector.h"
 
 int main(void) {
     const double target_framerate = 60.0;
     const double target_frame = 1.0 / target_framerate;
-
+    assert(vec3_dot((vec3_t){1,2,3}, (vec3_t){4,5,6}) == 32.0f);
+    vec3_t c = vec3_cross((vec3_t){1,0,0}, (vec3_t){0,1,0});
+    assert(c.x == 0 && c.y == 0 && c.z == 1);
+    vec3_t d = vec3_cross((vec3_t){0,0,1}, (vec3_t){1,0,0});   // catches bug #2
+    assert(d.x == 0 && d.y == 1 && d.z == 0);
     if (!display_init("CPU Renderer", 4)) {
         return EXIT_FAILURE;
     }
