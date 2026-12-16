@@ -8,15 +8,6 @@
 #include "mesh.h"
 #include "matrix.h"
 
-static const float fov_factor = 160.0f;
-
-static vec2_t project(vec3_t v) {
-    return (vec2_t){
-        (v.x * fov_factor) / v.z + WIDTH / 2.0f,
-        (v.y * fov_factor) / v.z + HEIGHT / 2.0f
-    };
-}
-
 int main(void) {
     const double target_framerate = 60.0;
     const double target_frame = 1.0 / target_framerate;
@@ -25,6 +16,9 @@ int main(void) {
     }
     
     float angle = 0.0f;
+    float fov = 2.0f * atanf(0.6f);
+    float aspect = (float)HEIGHT / (float)WIDTH;
+    mat4_t proj = mat4_perspective(fov, aspect, 0.1f, 100.0f);
     mat4_t translate = mat4_translate(0.0f, 0.0f, 5.0f);
 
     bool is_running = true;
@@ -44,23 +38,48 @@ int main(void) {
         angle += 0.01f;
         mat4_t rotate_x = mat4_rotate_x(angle);
         mat4_t rotate_y = mat4_rotate_y(angle);
-        
-        for (int i = 0; i < N_CUBE_EDGES; i++) {
-            edge_t edge = cube_edges[i];
-            int indices[2] = { edge.a, edge.b };
-            vec2_t projected[2];
 
-            for (int j = 0; j < 2; j++) {
-                vec4_t v = vec4_from_vec3(cube_vertices[indices[j] - 1]);
-                v = mat4_mul_vec4(rotate_x, v);
-                v = mat4_mul_vec4(rotate_y, v);
-                v = mat4_mul_vec4(translate, v);
-                projected[j] = project(vec3_from_vec4(v));
+        mat4_t world = mat4_identity();
+
+        world = mat4_mul(rotate_x, world);
+        world = mat4_mul(rotate_y, world);
+        world = mat4_mul(translate, world);
+        
+        vec3_t camera = { 0, 0, 0 };
+        
+        for (int i = 0; i < N_CUBE_FACES; i++) {
+            face_t face = cube_faces[i];
+            int indices[3] = { face.a, face.b, face.c };
+
+            vec3_t transformed[3]; 
+            for (int j = 0; j < 3; j++) {
+                vec4_t v = mat4_mul_vec4(world, vec4_from_vec3(cube_vertices[indices[j] - 1]));
+                transformed[j] = vec3_from_vec4(v);
             }
 
-            draw_line(
+            // Backface culling
+            vec3_t a = transformed[0], b = transformed[1], c = transformed[2];
+            vec3_t normal = vec3_cross(vec3_sub(b, a), vec3_sub(c, a));
+            vec3_t to_camera = vec3_sub(camera, a);
+
+            // Skip triangles facing away from the camera
+            if (vec3_dot(normal, to_camera) < 0) {
+                continue;
+            }
+
+            vec2_t projected[3];
+            for (int j = 0; j < 3; j++) {
+                vec4_t v = mat4_mul_vec4_project(proj, vec4_from_vec3(transformed[j]));
+                projected[j] = (vec2_t) {
+                    (v.x + 1.0f) * WIDTH / 2.0f,
+                    (1.0f - v.y) * HEIGHT / 2.0f
+                };
+            }
+            
+            draw_triangle(
                 (int)projected[0].x, (int)projected[0].y,
                 (int)projected[1].x, (int)projected[1].y,
+                (int)projected[2].x, (int)projected[2].y,
                 0x00FF00
             );
         }

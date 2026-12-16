@@ -40,3 +40,11 @@ points land closer to the centre, which gives the perspective.
 The cube is now a mesh: 8 shared corners and a list of the 12 edges between
 them. Each frame, every corner is rotated, pushed in front of the camera and
 projected, and the edges are drawn with a new DDA line function.
+
+### 4. Matrices and backface culling (2026-12-16)
+
+![Backface culling](docs/culling.gif)
+
+Rotation, translation and perspective are now 4×4 matrices, combined into one
+matrix per frame. The cube is drawn as triangles, and triangles facing
+away from the camera are skipped, so the back of the cube no longer shows.
