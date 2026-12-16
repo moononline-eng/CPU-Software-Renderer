@@ -1,13 +1,12 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <SDL3/SDL.h>
-#include <assert.h>
 #include <math.h>
 #include "display.h"
 #include "draw.h"
-#include "fire.h"
 #include "vector.h"
 #include "mesh.h"
+#include "matrix.h"
 
 static const float fov_factor = 160.0f;
 
@@ -25,7 +24,8 @@ int main(void) {
         return EXIT_FAILURE;
     }
     
-    float angle = 0.00f;
+    float angle = 0.0f;
+    mat4_t translate = mat4_translate(0.0f, 0.0f, 5.0f);
 
     bool is_running = true;
     while (is_running) {
@@ -42,6 +42,8 @@ int main(void) {
         clear(0x000000);
 
         angle += 0.01f;
+        mat4_t rotate_x = mat4_rotate_x(angle);
+        mat4_t rotate_y = mat4_rotate_y(angle);
         
         for (int i = 0; i < N_CUBE_EDGES; i++) {
             edge_t edge = cube_edges[i];
@@ -49,11 +51,11 @@ int main(void) {
             vec2_t projected[2];
 
             for (int j = 0; j < 2; j++) {
-                vec3_t v = cube_vertices[indices[j] - 1];
-                v = vec3_rotate_x(v, angle);
-                v = vec3_rotate_y(v, angle);
-                v.z += 5.0f;
-                projected[j] = project(v);
+                vec4_t v = vec4_from_vec3(cube_vertices[indices[j] - 1]);
+                v = mat4_mul_vec4(rotate_x, v);
+                v = mat4_mul_vec4(rotate_y, v);
+                v = mat4_mul_vec4(translate, v);
+                projected[j] = project(vec3_from_vec4(v));
             }
 
             draw_line(
