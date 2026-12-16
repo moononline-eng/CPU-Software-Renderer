@@ -32,3 +32,11 @@ black through red to white.
 The first 3D test. A 9 × 9 × 9 cube of points is rotated with a new vector
 library and pushed in front of the camera. Dividing x and y by z makes far
 points land closer to the centre, which gives the perspective.
+
+### 3. Wireframe cube (2026-12-16)
+
+![Wireframe cube](docs/wireframe.gif)
+
+The cube is now a mesh: 8 shared corners and a list of the 12 edges between
+them. Each frame, every corner is rotated, pushed in front of the camera and
+projected, and the edges are drawn with a new DDA line function.

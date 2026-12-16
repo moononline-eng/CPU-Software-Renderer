@@ -14,5 +14,11 @@ add_executable(softwarerenderer
     src/draw.c
     src/fire.c
     src/vector.c
+    src/mesh.c
 )
 target_link_libraries(softwarerenderer PRIVATE SDL3::SDL3 m)
+
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+target_compile_options(softwarerenderer PRIVATE -Wall -Wextra)

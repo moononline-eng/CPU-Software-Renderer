@@ -2,13 +2,21 @@
 #include <stdbool.h>
 #include <SDL3/SDL.h>
 #include <assert.h>
+#include <math.h>
 #include "display.h"
 #include "draw.h"
 #include "fire.h"
 #include "vector.h"
+#include "mesh.h"
 
-#define N_POINTS (9 * 9 * 9)
-static vec3_t points[N_POINTS];
+static const float fov_factor = 160.0f;
+
+static vec2_t project(vec3_t v) {
+    return (vec2_t){
+        (v.x * fov_factor) / v.z + WIDTH / 2.0f,
+        (v.y * fov_factor) / v.z + HEIGHT / 2.0f
+    };
+}
 
 int main(void) {
     const double target_framerate = 60.0;
@@ -16,16 +24,8 @@ int main(void) {
     if (!display_init("CPU Renderer", 4)) {
         return EXIT_FAILURE;
     }
-    int i = 0;
-    for (float x = -1; x <= 1; x += 0.25f) {
-        for (float y = -1; y <= 1; y += 0.25f) {
-            for (float z = -1; z <= 1; z += 0.25f) {
-                points[i++] = (vec3_t) {x, y, z};
-            }
-        }
-    }
-
-    float angle = 0.0f;
+    
+    float angle = 0.00f;
 
     bool is_running = true;
     while (is_running) {
@@ -40,16 +40,29 @@ int main(void) {
         }
 
         clear(0x000000);
+
         angle += 0.01f;
-        for (int p = 0; p < N_POINTS; p++) {
-            vec3_t v = vec3_rotate_y(vec3_rotate_x(points[p], angle), angle);
-            v.z += 5.0f;   
-            float fov = 160.0f;
-            int sx = (int)(v.x * fov / v.z) + WIDTH / 2;
-            int sy = (int)(v.y * fov / v.z) + HEIGHT / 2;
-            put_pixel(sx, sy, 0xFFFF00);
-        }
         
+        for (int i = 0; i < N_CUBE_EDGES; i++) {
+            edge_t edge = cube_edges[i];
+            int indices[2] = { edge.a, edge.b };
+            vec2_t projected[2];
+
+            for (int j = 0; j < 2; j++) {
+                vec3_t v = cube_vertices[indices[j] - 1];
+                v = vec3_rotate_x(v, angle);
+                v = vec3_rotate_y(v, angle);
+                v.z += 5.0f;
+                projected[j] = project(v);
+            }
+
+            draw_line(
+                (int)projected[0].x, (int)projected[0].y,
+                (int)projected[1].x, (int)projected[1].y,
+                0x00FF00
+            );
+        }
+                
         display_present();
 
         uint64_t end = SDL_GetPerformanceCounter();
