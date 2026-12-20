@@ -6,6 +6,10 @@ framebuffer, and SDL3 is used to display it in a window.
 This README is a log of the project's progress, from the first pixels to a
 3D renderer. Newest entries are at the bottom.
 
+## AI disclosure
+
+I built this renderer with Claude (Anthropic's AI assistant) as a tutor. Claude wrote the OBJ loader, FPS counter, benchmark mode, the module split, the flat shading code, the README entries and the GIFs from entry 2 onwards. The framebuffer, vector and matrix math, and Doom fire effect are my own work.
+
 ## Compile and run
 
 ```sh
@@ -112,5 +116,3 @@ make bench                                                     # all models in a
 ./build/softwarerenderer --benchmark assets/cow.obj            # one or more models
 ./build/softwarerenderer --benchmark --markdown > results.md   # a table like the one above
 ```
-
-The benchmark program and the 1080p GIFs were made with help from Claude.
