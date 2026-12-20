@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
 #include <SDL3/SDL.h>
@@ -9,28 +10,37 @@
 #include "matrix.h"
 #include "light.h"
 
-static const uint32_t face_colors[6] = {
-    0xFF4040, 0x40FF40, 0x4040FF, 0xFFFF40, 0xFF40FF, 0x40FFFF
-};
+static const uint32_t mesh_color = 0xC8C8C8;
 
-int main(void) {
-    const double target_framerate = 60.0;
-    const double target_frame = 1.0 / target_framerate;
-    if (!display_init("CPU Renderer", 4)) {
+int main() {
+    const char *model_path = "assets/stanford-bunny.obj";
+    mesh_t mesh;
+    if (!mesh_load_obj(&mesh, model_path)) {
         return EXIT_FAILURE;
     }
-    
+
+    const double target_framerate = 60.0;
+    const double target_frame = 1.0 / target_framerate;
+    if (!display_init("CPU Renderer", 1)) {
+        mesh_free(&mesh);
+        return EXIT_FAILURE;
+    }
+
     float angle = 0.0f;
     float fov = 2.0f * atanf(0.6f);
     float aspect = (float)HEIGHT / (float)WIDTH;
     mat4_t proj = mat4_perspective(fov, aspect, 0.1f, 100.0f);
-    mat4_t translate = mat4_translate(0.0f, 0.0f, 5.0f);
+    mat4_t translate = mat4_translate(0.0f, -0.1f, 0.3f);
 
     // Light shining from top left
     light_t light = {
         .direction = vec3_normalize((vec3_t){ 1.0f, -1.0f, 1.0f }),
         .ambient = 0.2f
     };
+
+    uint64_t fps_timer = SDL_GetPerformanceCounter();
+    int fps_frames = 0;
+    double render_time_total = 0.0;
 
     bool is_running = true;
     while (is_running) {
@@ -47,24 +57,24 @@ int main(void) {
         clear(0x000000);
 
         angle += 0.01f;
-        mat4_t rotate_x = mat4_rotate_x(angle);
+        //mat4_t rotate_x = mat4_rotate_x(angle);
         mat4_t rotate_y = mat4_rotate_y(angle);
 
         mat4_t world = mat4_identity();
 
-        world = mat4_mul(rotate_x, world);
+        //world = mat4_mul(rotate_x, world);
         world = mat4_mul(rotate_y, world);
         world = mat4_mul(translate, world);
 
         vec3_t camera = { 0, 0, 0 };
         
-        for (int i = 0; i < N_CUBE_FACES; i++) {
-            face_t face = cube_faces[i];
+        for (int i = 0; i < mesh.face_count; i++) {
+            face_t face = mesh.faces[i];
             int indices[3] = { face.a, face.b, face.c };
 
             vec3_t transformed[3]; 
             for (int j = 0; j < 3; j++) {
-                vec4_t v = mat4_mul_vec4(world, vec4_from_vec3(cube_vertices[indices[j] - 1]));
+                vec4_t v = mat4_mul_vec4(world, vec4_from_vec3(mesh.vertices[indices[j] - 1]));
                 transformed[j] = vec3_from_vec4(v);
             }
 
@@ -80,7 +90,7 @@ int main(void) {
 
             // Flat shading
             float intensity = light_intensity(light, normal);
-            uint32_t color = light_apply_intensity(face_colors[i / 2], intensity);
+            uint32_t color = light_apply_intensity(mesh_color, intensity);
 
             vec2_t projected[3];
             for (int j = 0; j < 3; j++) {
@@ -108,8 +118,24 @@ int main(void) {
         if (elapsed < target_frame) {
             SDL_Delay((Uint32)((target_frame - elapsed) * 1000));
         }
+
+        // FPS counter
+        fps_frames++;
+        render_time_total += elapsed;
+        double since_update = (double)(SDL_GetPerformanceCounter() - fps_timer) / (double)SDL_GetPerformanceFrequency();
+        if (since_update >= 0.5) {
+            char title[128];
+            snprintf(title, sizeof title, "CPU Renderer - %.0f FPS (render %.1f ms)",
+                     fps_frames / since_update, render_time_total / fps_frames * 1000.0);
+            display_set_title(title);
+
+            fps_timer = SDL_GetPerformanceCounter();
+            fps_frames = 0;
+            render_time_total = 0.0;
+        }
     }
 
+    mesh_free(&mesh);
     display_shutdown();
     return EXIT_SUCCESS;
 }

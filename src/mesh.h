@@ -1,19 +1,21 @@
-// mesh.h
 #pragma once
+#include <stdbool.h>
 #include "vector.h"
 
 typedef struct {
-    int a, b, c;
+    int a, b, c;   // vertex numbers, starting at 1 like .obj files
 } face_t;
 
 typedef struct {
-    int a, b;
-} edge_t;
+    vec3_t *vertices;
+    int vertex_count;
+    int vertex_capacity;
 
-#define N_CUBE_EDGES    12
-#define N_CUBE_VERTICES 8
-#define N_CUBE_FACES    12
+    face_t *faces;
+    int face_count;
+    int face_capacity;
+} mesh_t;
 
-extern edge_t cube_edges[N_CUBE_EDGES];
-extern vec3_t cube_vertices[N_CUBE_VERTICES];
-extern face_t cube_faces[N_CUBE_FACES];
+// Reads "v" and "f" lines from an .obj file. Returns false if the file can't be opened.
+bool mesh_load_obj(mesh_t *mesh, const char *path);
+void mesh_free(mesh_t *mesh);

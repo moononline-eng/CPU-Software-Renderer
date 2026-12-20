@@ -54,6 +54,10 @@ void display_present(void) {
     SDL_RenderPresent(renderer);
 }
 
+void display_set_title(const char *title) {
+    SDL_SetWindowTitle(window, title);
+}
+
 void display_shutdown(void) {
     // Destroy in reverse order of creation (SDL_Destroy* accept NULL)
     SDL_DestroyTexture(texture);
