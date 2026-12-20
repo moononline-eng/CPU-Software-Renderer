@@ -16,6 +16,7 @@ add_executable(softwarerenderer
     src/vector.c
     src/mesh.c
     src/matrix.c
+    src/light.c
 )
 target_link_libraries(softwarerenderer PRIVATE SDL3::SDL3 m)
 

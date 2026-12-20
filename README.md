@@ -56,3 +56,11 @@ away from the camera are skipped, so the back of the cube no longer shows.
 Triangles are now filled. Each pixel in a triangle's bounding box is tested
 against its three edges with edge functions, and pixels inside are coloured.
 Each face has its own colour, so the cube looks solid.
+
+### 6. Flat shading (2026-12-20)
+
+![Flat shaded cube](docs/shading.gif)
+
+Each triangle's brightness now depends on how directly it faces a light from
+the top left: the dot product of its normal and the direction back towards the
+light. A little ambient light keeps faces turned away from going fully black.

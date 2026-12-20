@@ -7,6 +7,7 @@
 #include "vector.h"
 #include "mesh.h"
 #include "matrix.h"
+#include "light.h"
 
 static const uint32_t face_colors[6] = {
     0xFF4040, 0x40FF40, 0x4040FF, 0xFFFF40, 0xFF40FF, 0x40FFFF
@@ -24,6 +25,12 @@ int main(void) {
     float aspect = (float)HEIGHT / (float)WIDTH;
     mat4_t proj = mat4_perspective(fov, aspect, 0.1f, 100.0f);
     mat4_t translate = mat4_translate(0.0f, 0.0f, 5.0f);
+
+    // Light shining from top left
+    light_t light = {
+        .direction = vec3_normalize((vec3_t){ 1.0f, -1.0f, 1.0f }),
+        .ambient = 0.2f
+    };
 
     bool is_running = true;
     while (is_running) {
@@ -71,6 +78,10 @@ int main(void) {
                 continue;
             }
 
+            // Flat shading
+            float intensity = light_intensity(light, normal);
+            uint32_t color = light_apply_intensity(face_colors[i / 2], intensity);
+
             vec2_t projected[3];
             for (int j = 0; j < 3; j++) {
                 vec4_t v = mat4_mul_vec4_project(proj, vec4_from_vec3(transformed[j]));
@@ -84,7 +95,7 @@ int main(void) {
                 (int)projected[0].x, (int)projected[0].y,
                 (int)projected[1].x, (int)projected[1].y,
                 (int)projected[2].x, (int)projected[2].y,
-                face_colors[i / 2]
+                color
             );
         }
                 
