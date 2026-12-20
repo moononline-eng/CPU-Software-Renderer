@@ -48,3 +48,11 @@ projected, and the edges are drawn with a new DDA line function.
 Rotation, translation and perspective are now 4×4 matrices, combined into one
 matrix per frame. The cube is drawn as triangles, and triangles facing
 away from the camera are skipped, so the back of the cube no longer shows.
+
+### 5. Filled triangles (2026-12-20)
+
+![Filled cube](docs/filled.gif)
+
+Triangles are now filled. Each pixel in a triangle's bounding box is tested
+against its three edges with edge functions, and pixels inside are coloured.
+Each face has its own colour, so the cube looks solid.

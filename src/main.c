@@ -8,6 +8,10 @@
 #include "mesh.h"
 #include "matrix.h"
 
+static const uint32_t face_colors[6] = {
+    0xFF4040, 0x40FF40, 0x4040FF, 0xFFFF40, 0xFF40FF, 0x40FFFF
+};
+
 int main(void) {
     const double target_framerate = 60.0;
     const double target_frame = 1.0 / target_framerate;
@@ -44,7 +48,7 @@ int main(void) {
         world = mat4_mul(rotate_x, world);
         world = mat4_mul(rotate_y, world);
         world = mat4_mul(translate, world);
-        
+
         vec3_t camera = { 0, 0, 0 };
         
         for (int i = 0; i < N_CUBE_FACES; i++) {
@@ -76,11 +80,11 @@ int main(void) {
                 };
             }
             
-            draw_triangle(
+            draw_filled_triangle(
                 (int)projected[0].x, (int)projected[0].y,
                 (int)projected[1].x, (int)projected[1].y,
                 (int)projected[2].x, (int)projected[2].y,
-                0x00FF00
+                face_colors[i / 2]
             );
         }
                 

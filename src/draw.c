@@ -43,3 +43,51 @@ void draw_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32_t colo
     draw_line(x1, y1, x2, y2, color);
     draw_line(x2, y2, x0, y0, color);
 }
+
+static float edge_function(float ax, float ay, float bx, float by, float px, float py) {
+    return (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+}
+
+static int min3(int a, int b, int c) { 
+    int m = a < b ? a : b; 
+    return m < c ? m : c; 
+}
+static int max3(int a, int b, int c) { 
+    int m = a > b ? a : b; 
+    return m > c ? m : c; 
+}
+
+void draw_filled_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32_t color) {
+    float area = edge_function(x0, y0, x1, y1, x2, y2);
+    if (area == 0) return;  
+    if (area < 0) {   // swap corners 1 and 2
+        int tx = x1, ty = y1;
+        x1 = x2; y1 = y2;
+        x2 = tx; y2 = ty;
+    }
+
+    // Bounding box
+    int min_x = min3(x0, x1, x2);
+    int max_x = max3(x0, x1, x2);
+    int min_y = min3(y0, y1, y2); 
+    int max_y = max3(y0, y1, y2);
+    if (min_x < 0) min_x = 0;
+    if (min_y < 0) min_y = 0;
+    if (max_x > WIDTH - 1)  max_x = WIDTH - 1;
+    if (max_y > HEIGHT - 1) max_y = HEIGHT - 1;
+
+    for (int y = min_y; y <= max_y; y++) {
+        for (int x = min_x; x <= max_x; x++) {
+            float px = x + 0.5f;
+            float py = y + 0.5f;
+
+            float w0 = edge_function(x1, y1, x2, y2, px, py);
+            float w1 = edge_function(x2, y2, x0, y0, px, py);
+            float w2 = edge_function(x0, y0, x1, y1, px, py);
+
+            if (w0 >= 0 && w1 >= 0 && w2 >= 0) {
+                put_pixel(x, y, color);
+            }
+        }
+    }
+}
