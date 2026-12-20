@@ -41,7 +41,6 @@ static void parse_face(mesh_t *m, char *line) {
 bool mesh_load_obj(mesh_t *mesh, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) {
-        fprintf(stderr, "Could not open %s\n", path);
         return false;
     }
 
@@ -69,7 +68,6 @@ bool mesh_load_obj(mesh_t *mesh, const char *path) {
     }
     mesh->face_count = kept;
 
-    printf("Loaded %s: %d vertices, %d triangles\n", path, mesh->vertex_count, mesh->face_count);
     return true;
 }
 

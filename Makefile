@@ -3,3 +3,6 @@ all:
 
 run:
 	./build/softwarerenderer
+
+bench:
+	./build/softwarerenderer --benchmark

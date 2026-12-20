@@ -17,5 +17,6 @@ typedef struct {
 } mesh_t;
 
 // Reads "v" and "f" lines from an .obj file. Returns false if the file can't be opened.
+// Prints nothing: the caller reports success or failure.
 bool mesh_load_obj(mesh_t *mesh, const char *path);
 void mesh_free(mesh_t *mesh);

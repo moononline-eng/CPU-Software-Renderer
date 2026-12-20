@@ -89,22 +89,28 @@ The framebuffer is now 1920×1080, and an FPS counter in the window title shows
 the frame rate and how long each frame takes to render. The GIFs are rendered
 at 1080p and scaled down to 480×270.
 
-Average and worst render time per frame over a full rotation, with each model
-framed to fit the screen. Single thread on an AMD Ryzen 7 9800X3D. 60 FPS
-needs under 16.7 ms.
+Render time per frame over a full rotation (628 frames), with each model
+centred and framed to fit the screen. Single thread on an AMD Ryzen 7 9800X3D,
+release build. 60 FPS needs under 16.7 ms.
 
-| Model | Triangles | Average | Worst | Max FPS |
-|---|--:|--:|--:|--:|
-| Cube | 12 | 1.39 ms | 2.31 ms | ~720 |
-| Beetle | 2,053 | 1.16 ms | 1.67 ms | ~860 |
-| Cow | 5,804 | 1.76 ms | 2.44 ms | ~570 |
-| Teapot | 6,320 | 1.40 ms | 2.08 ms | ~710 |
-| Stanford bunny | 69,451 | 5.38 ms | 7.07 ms | ~185 |
-| Max Planck | 99,991 | 8.73 ms | 10.15 ms | ~115 |
+| Model | Triangles | Average | Median | Worst | Max FPS |
+|---|--:|--:|--:|--:|--:|
+| cube | 12 | 1.38 ms | 1.37 ms | 1.76 ms | 727 |
+| beetle | 2,053 | 1.14 ms | 1.14 ms | 1.37 ms | 874 |
+| cow | 5,804 | 1.75 ms | 1.74 ms | 2.09 ms | 573 |
+| teapot | 6,320 | 1.36 ms | 1.37 ms | 1.58 ms | 734 |
+| stanford-bunny | 69,451 | 5.19 ms | 5.13 ms | 6.07 ms | 193 |
+| max-planck | 99,991 | 8.56 ms | 8.54 ms | 9.99 ms | 117 |
 
 Render time is clearing the screen and drawing all triangles; copying the frame
 to the window is not included.
 
-The benchmarks and the 1080p GIFs were made by Claude (Anthropic's AI
-assistant), with a separate program that uses the renderer's own drawing code
-without opening a window.
+To run the benchmark yourself:
+
+```sh
+make bench                                                     # all models in assets/
+./build/softwarerenderer --benchmark assets/cow.obj            # one or more models
+./build/softwarerenderer --benchmark --markdown > results.md   # a table like the one above
+```
+
+The benchmark program and the 1080p GIFs were made with help from Claude.

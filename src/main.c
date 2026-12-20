@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <string.h>
 #include <SDL3/SDL.h>
 #include <math.h>
 #include "display.h"
@@ -9,15 +10,24 @@
 #include "mesh.h"
 #include "matrix.h"
 #include "light.h"
+#include "renderer.h"
+#include "benchmark.h"
 
 static const uint32_t mesh_color = 0xC8C8C8;
 
-int main() {
+int main(int argc, char *argv[]) {
+    // --benchmark [models...]: time the renderer without opening a window
+    if (argc > 1 && strcmp(argv[1], "--benchmark") == 0) {
+        return benchmark_run(argc - 2, argv + 2);
+    }
+
     const char *model_path = "assets/stanford-bunny.obj";
     mesh_t mesh;
     if (!mesh_load_obj(&mesh, model_path)) {
+        fprintf(stderr, "Could not open %s\n", model_path);
         return EXIT_FAILURE;
     }
+    printf("Loaded %s: %d vertices, %d triangles\n", model_path, mesh.vertex_count, mesh.face_count);
 
     const double target_framerate = 60.0;
     const double target_frame = 1.0 / target_framerate;
@@ -27,16 +37,10 @@ int main() {
     }
 
     float angle = 0.0f;
-    float fov = 2.0f * atanf(0.6f);
-    float aspect = (float)HEIGHT / (float)WIDTH;
-    mat4_t proj = mat4_perspective(fov, aspect, 0.1f, 100.0f);
+    mat4_t proj = renderer_projection();
     mat4_t translate = mat4_translate(0.0f, -0.1f, 0.3f);
 
-    // Light shining from top left
-    light_t light = {
-        .direction = vec3_normalize((vec3_t){ 1.0f, -1.0f, 1.0f }),
-        .ambient = 0.2f
-    };
+    light_t light = renderer_default_light();
 
     uint64_t fps_timer = SDL_GetPerformanceCounter();
     int fps_frames = 0;
@@ -66,49 +70,8 @@ int main() {
         world = mat4_mul(rotate_y, world);
         world = mat4_mul(translate, world);
 
-        vec3_t camera = { 0, 0, 0 };
-        
-        for (int i = 0; i < mesh.face_count; i++) {
-            face_t face = mesh.faces[i];
-            int indices[3] = { face.a, face.b, face.c };
+        render_mesh(&mesh, world, proj, light, mesh_color);
 
-            vec3_t transformed[3]; 
-            for (int j = 0; j < 3; j++) {
-                vec4_t v = mat4_mul_vec4(world, vec4_from_vec3(mesh.vertices[indices[j] - 1]));
-                transformed[j] = vec3_from_vec4(v);
-            }
-
-            // Backface culling
-            vec3_t a = transformed[0], b = transformed[1], c = transformed[2];
-            vec3_t normal = vec3_cross(vec3_sub(b, a), vec3_sub(c, a));
-            vec3_t to_camera = vec3_sub(camera, a);
-
-            // Skip triangles facing away from the camera
-            if (vec3_dot(normal, to_camera) < 0) {
-                continue;
-            }
-
-            // Flat shading
-            float intensity = light_intensity(light, normal);
-            uint32_t color = light_apply_intensity(mesh_color, intensity);
-
-            vec2_t projected[3];
-            for (int j = 0; j < 3; j++) {
-                vec4_t v = mat4_mul_vec4_project(proj, vec4_from_vec3(transformed[j]));
-                projected[j] = (vec2_t) {
-                    (v.x + 1.0f) * WIDTH / 2.0f,
-                    (1.0f - v.y) * HEIGHT / 2.0f
-                };
-            }
-            
-            draw_filled_triangle(
-                (int)projected[0].x, (int)projected[0].y,
-                (int)projected[1].x, (int)projected[1].y,
-                (int)projected[2].x, (int)projected[2].y,
-                color
-            );
-        }
-                
         display_present();
 
         uint64_t end = SDL_GetPerformanceCounter();
