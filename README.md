@@ -87,11 +87,12 @@ backface culling and flat shading.
 |:-:|:-:|
 | ![Teapot](docs/1080p-teapot.gif) | ![Cow](docs/1080p-cow.gif) |
 | ![Beetle](docs/1080p-beetle.gif) | ![Stanford bunny](docs/1080p-stanford-bunny.gif) |
-| ![Max Planck](docs/1080p-max-planck.gif) | |
+| ![Horse](docs/1080p-horse.gif) | ![Max Planck](docs/1080p-max-planck.gif) |
 
 The framebuffer is now 1920×1080, and an FPS counter in the window title shows
 the frame rate and how long each frame takes to render. The GIFs are rendered
-at 1080p and scaled down to 480×270.
+at 1080p and scaled down to 480×270. The horse model uses Z as its up axis
+while the renderer uses Y, so it appears turned on its side.
 
 Render time per frame over a full rotation (628 frames), with each model
 centred and framed to fit the screen. Single thread on an AMD Ryzen 7 9800X3D,
@@ -99,12 +100,13 @@ release build. 60 FPS needs under 16.7 ms.
 
 | Model | Triangles | Average | Median | Worst | Max FPS |
 |---|--:|--:|--:|--:|--:|
-| cube | 12 | 1.38 ms | 1.37 ms | 1.76 ms | 727 |
-| beetle | 2,053 | 1.14 ms | 1.14 ms | 1.37 ms | 874 |
-| cow | 5,804 | 1.75 ms | 1.74 ms | 2.09 ms | 573 |
-| teapot | 6,320 | 1.36 ms | 1.37 ms | 1.58 ms | 734 |
-| stanford-bunny | 69,451 | 5.19 ms | 5.13 ms | 6.07 ms | 193 |
-| max-planck | 99,991 | 8.56 ms | 8.54 ms | 9.99 ms | 117 |
+| cube | 12 | 1.35 ms | 1.34 ms | 1.72 ms | 739 |
+| beetle | 2,053 | 1.13 ms | 1.12 ms | 1.65 ms | 886 |
+| cow | 5,804 | 1.70 ms | 1.69 ms | 2.16 ms | 588 |
+| teapot | 6,320 | 1.37 ms | 1.36 ms | 1.88 ms | 729 |
+| stanford-bunny | 69,451 | 5.14 ms | 5.17 ms | 5.95 ms | 195 |
+| horse | 96,966 | 6.71 ms | 6.71 ms | 8.60 ms | 149 |
+| max-planck | 99,991 | 8.47 ms | 8.44 ms | 11.52 ms | 118 |
 
 Render time is clearing the screen and drawing all triangles; copying the frame
 to the window is not included.

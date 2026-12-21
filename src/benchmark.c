@@ -19,6 +19,7 @@ static const char *default_models[] = {
     "assets/cow.obj",
     "assets/teapot.obj",
     "assets/stanford-bunny.obj",
+    "assets/horse.obj",
     "assets/max-planck.obj",
 };
 
